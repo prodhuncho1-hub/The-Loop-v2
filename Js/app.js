@@ -21,7 +21,9 @@
 
   const MIN_PLAYERS = 3;
   const MAX_PLAYERS = 12;
-  const DISCUSSION_SECONDS = 180;
+  const DEFAULT_DISCUSSION_MINUTES = 3;
+  const MIN_DISCUSSION_MINUTES = 1;
+  const MAX_DISCUSSION_MINUTES = 15;
   const CUSTOM_CATEGORIES_KEY = "loop_custom_categories_v1";
   const LAST_SETUP_KEY = "loop_last_setup_v1";
 
@@ -54,7 +56,8 @@
 
       revealIndex: 0,
 
-      timerSeconds: DISCUSSION_SECONDS,
+      timerDurationMinutes: DEFAULT_DISCUSSION_MINUTES,
+      timerSeconds: DEFAULT_DISCUSSION_MINUTES * 60,
       timerRunning: false,
       timerId: null,
       currentQuestion: "",
@@ -225,7 +228,7 @@
     S.categoryUsed = chosenCategory;
     S.imposterCount = imposterCount;
     S.revealIndex = 0;
-    S.timerSeconds = DISCUSSION_SECONDS;
+    S.timerSeconds = S.timerDurationMinutes * 60;
     S.timerRunning = false;
     S.currentQuestion = "";
     S.questionTarget = n > 1 ? 1 : 0;
@@ -249,7 +252,7 @@
     try {
       localStorage.setItem(
         LAST_SETUP_KEY,
-        JSON.stringify({ playerCount: S.playerCount, names: S.names, mode: S.mode, manualImposterCount: S.manualImposterCount, category: S.category, questionRounds: S.questionRounds })
+        JSON.stringify({ playerCount: S.playerCount, names: S.names, mode: S.mode, manualImposterCount: S.manualImposterCount, category: S.category, questionRounds: S.questionRounds, timerDurationMinutes: S.timerDurationMinutes })
       );
     } catch (e) {}
   }
@@ -266,6 +269,7 @@
         S.manualImposterCount = typeof saved.manualImposterCount === "number" ? saved.manualImposterCount : 1;
         S.category = saved.category || null;
         S.questionRounds = Math.max(1, Math.min(10, Number(saved.questionRounds) || 3));
+        S.timerDurationMinutes = Math.max(MIN_DISCUSSION_MINUTES, Math.min(MAX_DISCUSSION_MINUTES, Number(saved.timerDurationMinutes) || DEFAULT_DISCUSSION_MINUTES));
       }
     } catch (e) {}
   }
@@ -288,7 +292,7 @@
 
   function beginDiscussion() {
     S.screen = "discussion";
-    S.timerSeconds = DISCUSSION_SECONDS;
+    S.timerSeconds = S.timerDurationMinutes * 60;
     S.timerRunning = true;
     S.currentQuestion = "";
     S.usedQuestions = [];
@@ -320,7 +324,7 @@
     const ring = document.getElementById("timer-ring-fg");
     if (!digits || !ring) return; // screen changed
     digits.textContent = fmtClock(S.timerSeconds);
-    const pct = S.timerSeconds / DISCUSSION_SECONDS;
+    const pct = S.timerSeconds / (S.timerDurationMinutes * 60);
     const circumference = 2 * Math.PI * 100;
     ring.style.strokeDashoffset = String(circumference * (1 - pct));
     ring.classList.toggle("low", S.timerSeconds <= 20);
@@ -505,7 +509,7 @@
   }
 
   function playAgainSamePlayers() {
-    const keep = { playerCount: S.playerCount, names: S.names, mode: S.mode, manualImposterCount: S.manualImposterCount, category: S.category, questionRounds: S.questionRounds };
+    const keep = { playerCount: S.playerCount, names: S.names, mode: S.mode, manualImposterCount: S.manualImposterCount, category: S.category, questionRounds: S.questionRounds, timerDurationMinutes: S.timerDurationMinutes };
     S = freshSetupState();
     S.playerCount = keep.playerCount;
     S.names = keep.names;
@@ -517,7 +521,7 @@
   }
 
   function resetToSetup() {
-    const keep = { playerCount: S.playerCount, names: S.names, mode: S.mode, manualImposterCount: S.manualImposterCount, category: S.category, questionRounds: S.questionRounds };
+    const keep = { playerCount: S.playerCount, names: S.names, mode: S.mode, manualImposterCount: S.manualImposterCount, category: S.category, questionRounds: S.questionRounds, timerDurationMinutes: S.timerDurationMinutes };
     S = freshSetupState();
     Object.assign(S, keep);
     render();
@@ -592,6 +596,16 @@
           <button class="stepper-btn" data-action="question-rounds-inc">+</button>
         </div>
         <div class="stepper-caption">Each player asks the next player once per round · ${S.playerCount * S.questionRounds} questions total</div>
+      </div>
+
+      <div class="card">
+        <div class="field-label">Discussion timer</div>
+        <div class="stepper">
+          <button class="stepper-btn" data-action="timer-duration-dec" aria-label="Decrease discussion timer">−</button>
+          <div class="stepper-value">${S.timerDurationMinutes} min</div>
+          <button class="stepper-btn" data-action="timer-duration-inc" aria-label="Increase discussion timer">+</button>
+        </div>
+        <div class="stepper-caption">${MIN_DISCUSSION_MINUTES}–${MAX_DISCUSSION_MINUTES} minutes per discussion · starts automatically</div>
       </div>
 
       <div class="card">
@@ -772,7 +786,7 @@
 
   function renderDiscussion() {
     const circumference = 2 * Math.PI * 100;
-    const pct = S.timerSeconds / DISCUSSION_SECONDS;
+    const pct = S.timerSeconds / (S.timerDurationMinutes * 60);
     const offset = circumference * (1 - pct);
     const asker = S.players[S.questionAsker];
     const target = S.players[(S.questionAsker + 1) % S.players.length];
@@ -1035,6 +1049,8 @@
         break;
       case "question-rounds-dec": S.questionRounds = Math.max(1, S.questionRounds - 1); render(); break;
       case "question-rounds-inc": S.questionRounds = Math.min(10, S.questionRounds + 1); render(); break;
+      case "timer-duration-dec": S.timerDurationMinutes = Math.max(MIN_DISCUSSION_MINUTES, S.timerDurationMinutes - 1); persistLastSetup(); render(); break;
+      case "timer-duration-inc": S.timerDurationMinutes = Math.min(MAX_DISCUSSION_MINUTES, S.timerDurationMinutes + 1); persistLastSetup(); render(); break;
       case "set-mode":
         setMode(btn.getAttribute("data-mode"));
         break;
