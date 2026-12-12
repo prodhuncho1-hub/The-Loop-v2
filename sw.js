@@ -4,7 +4,7 @@
  * whenever you change any cached file so clients pick up the update.
  */
 
-const CACHE_NAME = "the-loop-cache-v4";
+const CACHE_NAME = "the-loop-cache-v5";
 const APP_SHELL = [
   "./",
   "./index.html",
