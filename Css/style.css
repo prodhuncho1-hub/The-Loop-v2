@@ -521,3 +521,55 @@ input.text-input:focus { border-color: var(--amber); }
 @media (min-width: 560px) {
   .screen { padding: 40px 32px; }
 }
+
+
+/* =========================================================
+   THE LOOP — Minimal dark UI refresh
+   Keeps all existing component classes and game behaviour.
+   ========================================================= */
+:root {
+  --ink: #0d0f12;
+  --ink-deep: #08090b;
+  --panel: #15181d;
+  --panel-raised: #1c2026;
+  --line: #292e36;
+  --amber: #dce3ec;
+  --amber-soft: rgba(220, 227, 236, 0.08);
+  --red: #e16b70;
+  --red-soft: rgba(225, 107, 112, 0.10);
+  --green: #83b99a;
+  --text: #f2f4f7;
+  --text-muted: #9aa3af;
+  --text-faint: #68717d;
+  --radius-lg: 20px;
+  --radius-md: 14px;
+  --radius-sm: 10px;
+  --font-display: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+#app { background: var(--ink); }
+.brand { color: var(--text); letter-spacing: 3px; font-family: var(--font-body); font-size: 1.05rem; }
+.screen-title { font-family: var(--font-body); font-size: 1.55rem; letter-spacing: -0.5px; }
+h1, h2, h3 { font-family: var(--font-body); letter-spacing: -0.3px; }
+.card { border-radius: var(--radius-md); box-shadow: none; }
+.btn { border-radius: 12px; font-size: 0.98rem; font-weight: 650; }
+.btn-amber { background: #e6eaf0; color: #101318; }
+.btn-outline { border-width: 1px; }
+.btn-danger { color: #fff; }
+.stepper, .segmented { border-radius: var(--radius-sm); }
+.stepper-btn { border-radius: 10px; background: #252a32; color: var(--text); }
+.segmented button.active { background: #e6eaf0; color: #101318; }
+.category-chip.active { color: #fff; border-color: #9ca8b8; background: rgba(220,227,236,.10); }
+.eye-mark { background: #e6eaf0; box-shadow: none; }
+.stamp { border-width: 1px; border-radius: var(--radius-md); }
+.stamp-word { border-color: #8794a5; background: rgba(220,227,236,.07); }
+.stamp-word .stamp-value { color: #f2f4f7; }
+.timer-ring-fg { stroke: #dce3ec; }
+.timer-ring-fg.low { stroke: var(--red); }
+.vote-option { border-width: 1px; border-radius: var(--radius-sm); }
+.vote-option.selected { color: #fff; }
+.verdict-banner { border-width: 1px; border-radius: var(--radius-md); }
+.text-link { color: #dce3ec; }
+.icon-btn { border-radius: 10px; }
+.name-row, .reveal-list-row { border-radius: var(--radius-sm); }
+.guess-input, input.text-input { border-radius: var(--radius-sm); }
