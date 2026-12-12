@@ -9,13 +9,13 @@ const APP_SHELL = [
   "./",
   "./index.html",
   "./manifest.json",
-  "./css/style.css",
-  "./js/words.js",
-  "./js/app.js",
-  "./icons/icon-192.png",
-  "./icons/icon-512.png",
-  "./icons/icon-192-maskable.png",
-  "./icons/icon-512-maskable.png",
+  "./Css/style.css",
+  "./Js/words.js",
+  "./Js/app.js",
+  "./Icons/icon-192.png",
+  "./Icons/icon-512.png",
+  "./Icons/icon-192-maskable.png",
+  "./Icons/icon-512-maskable.png",
 ];
 
 self.addEventListener("install", (event) => {
