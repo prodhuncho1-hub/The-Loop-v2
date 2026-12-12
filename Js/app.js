@@ -551,6 +551,8 @@
         return renderVoteHandoff();
       case "vote":
         return renderVote();
+      case "voteResults":
+        return renderVoteResults();
       case "tieDefense":
         return renderTieDefense();
       case "challengeHandoff":
